@@ -153,6 +153,22 @@ if command -v gh &>/dev/null; then
   eval "$(gh completion -s bash)"
 fi
 
+# fnm — probe guard for command-string shells.
+# The no-mistakes daemon re-resolves its agent PATH from `bash -l -i -c` at
+# every startup; a bare `fnm env` there mints a per-shell multishell dir that
+# dies with the probe shell. When bash runs a command string
+# ($BASH_EXECUTION_STRING non-empty), resolve node through fnm's stable
+# default alias instead. Ordinary interactive terminals keep `fnm env`.
+FNM_PATH="${FNM_PATH:-$HOME/.local/share/fnm}"
+if [[ -d "$FNM_PATH" ]]; then
+  export PATH="$FNM_PATH:$PATH"
+  if [[ -n "${BASH_EXECUTION_STRING:-}" ]]; then
+    [[ -d "$FNM_PATH/aliases/default/bin" ]] && export PATH="$FNM_PATH/aliases/default/bin:$PATH"
+  elif command -v fnm &>/dev/null; then
+    eval "$(fnm env --shell bash)"
+  fi
+fi
+
 # starship (MUST be last eval in section 8 — it sets PROMPT_COMMAND)
 # Only initialize for interactive shells with a non-dumb TERM.
 # Avoids breakage when tools like OpenCode run shell commands non-interactively.
