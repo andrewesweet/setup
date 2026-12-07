@@ -54,6 +54,13 @@ while IFS= read -r tap; do
   fi
 done < <(grep -oE '^tap "[^"]+"' "$BREWFILE" | sed -E 's/^tap "(.*)"$/\1/')
 
+# Homebrew 6 refuses to load a non-official item until it is trusted, so trust
+# exactly the items the Brewfile declares as trusted, as `brew bundle` would.
+while read -r kind name; do
+  [[ -z "$name" ]] && continue
+  brew trust "--$kind" "$name" >/dev/null 2>&1 || true
+done < <(sed -nE 's/^brew "([^"]+)".*trusted: true.*/formula \1/p; s/^cask "([^"]+)".*trusted: true.*/cask \1/p' "$BREWFILE")
+
 # ── Pass 2: brew formulae ─────────────────────────────────────────────
 while IFS= read -r formula; do
   [[ -z "$formula" ]] && continue

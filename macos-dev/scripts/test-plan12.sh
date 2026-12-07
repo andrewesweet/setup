@@ -137,7 +137,7 @@ check "wsl: kitty link preserved (kitty.conf only — dracula-pro.conf removed b
 check "wsl: tmux links preserved"      test "$(grep -c 'link tmux/' "$REPO_ROOT/install-wsl.sh")" -eq 1
 check "wsl: starship links preserved"  test "$(grep -c 'link starship/' "$REPO_ROOT/install-wsl.sh")" -eq 1
 check "wsl: lazygit links preserved"   test "$(grep -c 'link lazygit/' "$REPO_ROOT/install-wsl.sh")" -eq 1
-check "wsl: mise links preserved"      test "$(grep -c 'link mise/' "$REPO_ROOT/install-wsl.sh")" -eq 1
+check "wsl: mise config left to host-up"      test "$(grep -c 'link mise/' "$REPO_ROOT/install-wsl.sh")" -eq 0
 check "wsl: opencode links preserved"  test "$(grep -c 'link opencode/' "$REPO_ROOT/install-wsl.sh")" -eq 5
 check "wsl: nvim links preserved"      test "$(grep -c 'link nvim' "$REPO_ROOT/install-wsl.sh")" -eq 1
 check "wsl: prek links preserved"      test "$(grep -c 'link prek/' "$REPO_ROOT/install-wsl.sh")" -eq 1

@@ -181,7 +181,8 @@ check "wsl: kitty link preserved (kitty.conf only — dracula-pro.conf removed b
 check "wsl: tmux links preserved"        test "$(grep -c 'link tmux/' "$REPO_ROOT/install-wsl.sh")" -eq 1
 check "wsl: starship links preserved"    test "$(grep -c 'link starship/' "$REPO_ROOT/install-wsl.sh")" -eq 1
 check "wsl: lazygit links preserved"     test "$(grep -c 'link lazygit/' "$REPO_ROOT/install-wsl.sh")" -eq 1
-check "wsl: mise links preserved"        test "$(grep -c 'link mise/' "$REPO_ROOT/install-wsl.sh")" -eq 1
+# host-up owns the WSL mise config (commit "let host-up own WSL config").
+check "wsl: mise config left to host-up"  test "$(grep -c 'link mise/' "$REPO_ROOT/install-wsl.sh")" -eq 0
 
 # ── opencode-local scaffold (scripts/lib/opencode-local-scaffold.sh) ─────
 # Behavioural: run scaffold_opencode_local against a throwaway HOME and parse
@@ -189,43 +190,19 @@ check "wsl: mise links preserved"        test "$(grep -c 'link mise/' "$REPO_ROO
 echo ""
 echo "opencode-local scaffold:"
 
-# Print the value of experimental.openTelemetry from a JSONC file, or "absent".
-# Uses `opencode debug config` (the real consumer) when installed; otherwise
-# strips // comments and parses with python3.
-otel_flag() {
-  local f="$1"
-  if command -v opencode >/dev/null 2>&1; then
-    ( cd "${f%/*}" && OPENCODE_CONFIG="$f" OPENCODE_CONFIG_DIR="${f%/*}" \
-        opencode debug config --pure 2>/dev/null ) \
-      | python3 -c 'import json,sys; print(json.load(sys.stdin).get("experimental",{}).get("openTelemetry","absent"))'
-  else
-    python3 -c '
+# Parsed here rather than by an installed OpenCode: its `debug config` command
+# differs between 1.x and 2.x, and the intent is what the scaffold writes.
+# jsonc_get <file> <python expression over the parsed config `c`>
+jsonc_get() {
+  python3 -c '
 import json, re, sys
 text = re.sub(r"^\s*//.*$", "", open(sys.argv[1]).read(), flags=re.M)
 text = re.sub(r",\s*([}\]])", r"\1", text)  # OpenCode writes trailing commas
-print(json.loads(text).get("experimental", {}).get("openTelemetry", "absent"))' "$f"
-  fi
+c = json.loads(text)
+print(eval(sys.argv[2]))' "$1" "$2"
 }
-
-# Print "present" when @mlflow/opencode is in a JSONC file's plugin array,
-# "absent" otherwise. Same dual-path strategy as otel_flag above; the opencode
-# path checks membership because the global baseline merges its own plugins
-# into the resolved config.
-mlflow_plugin() {
-  local f="$1"
-  if command -v opencode >/dev/null 2>&1; then
-    ( cd "${f%/*}" && OPENCODE_CONFIG="$f" OPENCODE_CONFIG_DIR="${f%/*}" \
-        opencode debug config --pure 2>/dev/null ) \
-      | python3 -c 'import json,sys; p=json.load(sys.stdin).get("plugin",[]); print("present" if isinstance(p,list) and "@mlflow/opencode" in p else "absent")'
-  else
-    python3 -c '
-import json, re, sys
-text = re.sub(r"^\s*//.*$", "", open(sys.argv[1]).read(), flags=re.M)
-text = re.sub(r",\s*([}\]])", r"\1", text)  # OpenCode writes trailing commas
-p = json.loads(text).get("plugin", [])
-print("present" if isinstance(p, list) and "@mlflow/opencode" in p else "absent")' "$f"
-  fi
-}
+otel_flag()     { jsonc_get "$1" 'c.get("experimental", {}).get("openTelemetry", "absent")'; }
+mlflow_plugin() { jsonc_get "$1" '"present" if "@mlflow/opencode" in c.get("plugin", []) else "absent"'; }
 
 scaffold_home="$(mktemp -d)"
 scaffold_file="$scaffold_home/.config/opencode-local/opencode.jsonc"
