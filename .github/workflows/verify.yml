@@ -57,6 +57,9 @@ jobs:
       - name: Tool manifest drift check
         run: bash macos-dev/scripts/check-tool-manifest.sh
 
+      - name: Linux installer leaves other owners' files alone
+        run: bash macos-dev/scripts/test-linux-installer.sh
+
       - name: Plan 2 bash config smoke tests
         run: bash macos-dev/scripts/test-plan2.sh
 
@@ -299,6 +302,9 @@ jobs:
       - name: Check the installed state
         run: bash macos-dev/scripts/test-installed-state.sh native
 
+      - name: Check what the installed OpenCode does with the config
+        run: bash macos-dev/scripts/test-opencode-runtime.sh "$HOME/.bun/bin/opencode"
+
   # ── Tier 3: full WSL2 install ────────────────────────────────────────────
   wsl-install:
     name: wsl-install
@@ -310,15 +316,21 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Install WSL2 with Ubuntu-24.04
-        uses: Vampire/setup-wsl@v3
+        uses: Vampire/setup-wsl@v7
         with:
           distribution: Ubuntu-24.04
+          # v3 installed WSL1 whatever the runner supports.
+          wsl-version: "2"
           update: "true"
           additional-packages: |
             bash
             sudo
             curl
             ca-certificates
+
+      - name: Confirm the distribution runs under WSL2
+        shell: wsl-bash {0}
+        run: grep -q WSL2 /proc/sys/kernel/osrelease
 
       - name: Run install-wsl.sh inside WSL2
         shell: wsl-bash {0}

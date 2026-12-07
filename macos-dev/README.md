@@ -123,6 +123,7 @@ The installer scaffolds defaults where needed.
 | `~/.bashrc.local` | Extra shell config, aliases, exports |
 | `~/.gitconfig.local` | Work-specific Git author, signing key |
 | `~/.config/kitty/local.conf` | Per-machine kitty settings, such as window size |
+| `~/.config/environment.d/zz-local.conf` | WSL only: per-machine GUI variables, such as the GPU adapter |
 | `~/.config/opencode-local/opencode.jsonc` | Personal OpenCode overrides, scaffolded with the MLflow plugin; see scaffold rules below. |
 | `~/.config/opencode-local/` | Personal OpenCode agents, commands, modes, plugins |
 | `container/dev.env` | Environment variables for dev container |
@@ -170,6 +171,11 @@ bash scripts/test-plan-layer1c.sh --full   # + invasive checks (requires tools i
 
 # Plan 14–16 — historical
 bash scripts/test-plan14-16.sh
+
+# Behaviour checks (Linux)
+bash scripts/test-linux-installer.sh         # installer leaves others' files alone
+bash scripts/test-opencode-runtime.sh        # needs opencode on PATH
+bash scripts/test-installed-state.sh native  # or wsl; after install-wsl.sh
 ```
 
 Both safe-mode and full-mode return non-zero if any check fails. Run safe mode anywhere; full mode requires the corresponding tools installed and (for some checks) macOS.

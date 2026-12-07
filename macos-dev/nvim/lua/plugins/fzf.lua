@@ -33,11 +33,8 @@ return {
       { "<leader>fz", "<cmd>FzfLua zoxide<cr>",              desc = "Zoxide dirs" },
     },
     opts = {
-      -- Isolate fzf-lua from ambient $FZF_DEFAULT_OPTS; the shell's
-      -- Dracula-Pro colours + ctrl-j/k already live there and they'd
-      -- double-apply on top of fzf-lua's own bindings, changing
-      -- behaviour in subtle ways. Set the binds we need explicitly.
-      fzf_opts = { ["--bind"] = "ctrl-j:down,ctrl-k:up" },
+      -- `true` keeps fzf-lua's default bindings beside these two.
+      keymap = { fzf = { true, ["ctrl-j"] = "down", ["ctrl-k"] = "up" } },
       winopts = { height = 0.4, width = 1.0, row = 1.0 },
     },
   },

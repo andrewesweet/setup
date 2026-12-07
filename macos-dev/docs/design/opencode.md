@@ -304,7 +304,8 @@ The following keybinding collisions are known and have documented workarounds:
 The Brewfile MUST include the following entry:
 
 ```ruby
-brew "bun"    # runtime for OpenCode and critique
+tap "oven-sh/bun"
+brew "oven-sh/bun/bun", trusted: true    # runtime for OpenCode and critique
 ```
 
 OpenCode and critique MUST be installed via the bun package manager:

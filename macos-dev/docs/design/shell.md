@@ -56,8 +56,10 @@ esac
 
 ### 3. PATH setup (MUST be before any evals)
 
-User tool folders (`~/go/bin`, `~/.bun/bin`, `~/.local/bin`) MUST also be added
-above the interactive guard, so `ssh host command` and `bash -lc` find them.
+User tool folders (`~/go/bin`, `~/.bun/bin`, `~/.local/bin`) MUST be moved to
+the front of PATH above the interactive guard, so `ssh host command` and
+`bash -lc` find them, and again after the Homebrew prefix. One routine does
+both and never adds a folder twice.
 
 ```bash
 # Homebrew prefix (dynamic detection)
@@ -69,14 +71,7 @@ fi
 # Set by install script. Defaults to script's own directory.
 export DOTFILES="${DOTFILES:-$HOME/.dotfiles}"
 
-# ~/go/bin (go install)
-[[ -d "$HOME/go/bin" ]] && export PATH="$HOME/go/bin:$PATH"
-
-# ~/.bun/bin (Node.js toolchain)
-[[ -d "$HOME/.bun/bin" ]] && export PATH="$HOME/.bun/bin:$PATH"
-
-# ~/.local/bin (user-installed tools)
-[[ -d "$HOME/.local/bin" ]] && export PATH="$HOME/.local/bin:$PATH"
+_user_path  # defined above the guard
 ```
 
 ### 4. Bash completion (REQUIRED)
@@ -106,14 +101,12 @@ bind -m vi-insert '"\C-e": end-of-line'
 
 ### 6. History (REQUIRED)
 
-MUST include secret pattern ignoring. Commands typed with a leading space are
-saved (no `ignorespace`), because kitty's shell integration needs them for the
-window title; HISTIGNORE is the only filter for secrets.
+MUST include secret pattern ignoring:
 
 ```bash
 export HISTSIZE=100000
 export HISTFILESIZE=200000
-export HISTCONTROL=ignoredups:erasedups
+export HISTCONTROL=ignoreboth:erasedups
 export HISTTIMEFORMAT='%F %T '
 shopt -s histappend
 shopt -s cmdhist

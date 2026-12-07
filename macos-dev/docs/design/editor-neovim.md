@@ -59,6 +59,10 @@ vim.filetype.add({
 vim.treesitter.language.register('yaml', 'yaml.github')
 ```
 
+In `yaml.github` buffers, a diagnostic spanning several lines MUST be underlined
+on its first line only, through Neovim's own underline handler. Other buffers
+keep the default rendering.
+
 ## lua/config/autocmds.lua
 
 Auto-resize splits on VimResized.
@@ -125,9 +129,9 @@ return {
           root_dir = function(bufnr, on_dir)
             on_dir(vim.fs.root(bufnr, { ".git", ".github" }))
           end,
-          -- The token from `gh auth token` is handed to this language server,
-          -- which fails to initialise without the option.
-          init_options = { sessionToken = gh_token() },
+          -- Required by the server; MUST stay empty so no GitHub sign-in
+          -- token reaches it or Neovim's log.
+          init_options = { sessionToken = "" },
         },
         jsonls = {
           settings = {
@@ -259,7 +263,7 @@ return {
       { "<leader>fz", "<cmd>FzfLua zoxide<cr>", desc = "Zoxide dirs" },
     },
     opts = {
-      fzf_opts = { ["--bind"] = "ctrl-j:down,ctrl-k:up" },
+      keymap = { fzf = { true, ["ctrl-j"] = "down", ["ctrl-k"] = "up" } },
       winopts = { height = 0.4, width = 1.0, row = 1.0 },
     },
   },
@@ -298,7 +302,7 @@ return {
 ```
 
 **Key requirements:**
-- fzf-lua MUST set fzf_opts explicitly to isolate from shell FZF_DEFAULT_OPTS.
+- fzf-lua MUST bind Ctrl-J and Ctrl-K through its `keymap.fzf` option, which keeps its default bindings. Shell `FZF_DEFAULT_OPTS` still apply.
 - `<leader>fs` MUST equal live_grep (matches shell fs alias).
 - `<leader>fw` MUST equal grep_cword.
 - Esc in lazygit floating terminal: LazyVim SHOULD handle this. If not, add `vim.keymap.set("t", "<Esc><Esc>", "<C-\\><C-n>")` to keymaps.lua.

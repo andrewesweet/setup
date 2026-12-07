@@ -190,19 +190,18 @@ check "wsl: mise config left to host-up"  test "$(grep -c 'link mise/' "$REPO_RO
 echo ""
 echo "opencode-local scaffold:"
 
-# Parsed here rather than by an installed OpenCode: its `debug config` command
-# differs between 1.x and 2.x, and the intent is what the scaffold writes.
-# jsonc_get <file> <python expression over the parsed config `c`>
-jsonc_get() {
+# The runtime's own reading of this file is test-opencode-runtime.sh's.
+# Prints openTelemetry, then whether the MLflow plugin is listed.
+scaffold_fields() {
   python3 -c '
 import json, re, sys
 text = re.sub(r"^\s*//.*$", "", open(sys.argv[1]).read(), flags=re.M)
-text = re.sub(r",\s*([}\]])", r"\1", text)  # OpenCode writes trailing commas
-c = json.loads(text)
-print(eval(sys.argv[2]))' "$1" "$2"
+c = json.loads(re.sub(r",\s*([}\]])", r"\1", text))  # OpenCode writes trailing commas
+print(c.get("experimental", {}).get("openTelemetry", "absent"))
+print("present" if "@mlflow/opencode" in c.get("plugin", []) else "absent")' "$1"
 }
-otel_flag()     { jsonc_get "$1" 'c.get("experimental", {}).get("openTelemetry", "absent")'; }
-mlflow_plugin() { jsonc_get "$1" '"present" if "@mlflow/opencode" in c.get("plugin", []) else "absent"'; }
+otel_flag()     { scaffold_fields "$1" | sed -n 1p; }
+mlflow_plugin() { scaffold_fields "$1" | sed -n 2p; }
 
 scaffold_home="$(mktemp -d)"
 scaffold_file="$scaffold_home/.config/opencode-local/opencode.jsonc"

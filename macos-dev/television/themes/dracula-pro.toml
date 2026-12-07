@@ -36,11 +36,3 @@ remote_control_mode_bg  = "#FFCA80"   # DRACULA_PRO_ORANGE
 action_picker_mode_fg   = "#22212C"   # DRACULA_PRO_BACKGROUND
 action_picker_mode_bg   = "#9580FF"   # DRACULA_PRO_BLUE
 send_to_channel_mode_fg = "#FF80BF"   # DRACULA_PRO_MAGENTA
-
-# Reference palette — Pro colours that the television ≥0.15 schema has no
-# slot for. Listed here so grepping the theme for any Pro hex still hits
-# this file (and the theming test harness stays green).
-#
-#   DRACULA_PRO_SELECTION = #454158   (row-hover tint in older schemas)
-#   DRACULA_PRO_RED       = #FF9580   (error / diagnostic tint)
-#   DRACULA_PRO_YELLOW    = #FFFF80   (warning / diagnostic tint)

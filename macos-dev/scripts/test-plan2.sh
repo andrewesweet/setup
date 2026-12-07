@@ -264,6 +264,42 @@ check "wsl: .bash_aliases mapping" grep -q 'link bash/.bash_aliases .bash_aliase
 check "wsl: .inputrc mapping"      grep -q 'link bash/.inputrc.*\.inputrc' "$REPO_ROOT/install-wsl.sh"
 check "wsl: log line preserved"    grep -q 'log "symlinking configs"' "$REPO_ROOT/install-wsl.sh"
 
+# ── PATH lookup in the startup modes that read these files ─────────────────
+# Intent: `ssh host command` style shells find user tools, interactive shells
+# prefer them, and no folder is listed twice.
+echo ""
+echo "PATH lookup:"
+ph="$(mktemp -d)"
+ln -s "$REPO_ROOT/bash/.bash_profile" "$ph/.bash_profile"
+ln -s "$REPO_ROOT/bash/.bashrc" "$ph/.bashrc"
+mkdir -p "$ph/.local/bin" "$ph/.bun/bin" "$ph/go/bin" "$ph/system"
+for exe in .local/bin/probe system/probe .bun/bin/probe-bun go/bin/probe-go; do
+  printf '#!/bin/sh\n' > "$ph/$exe"
+  chmod +x "$ph/$exe"
+done
+# shellcheck disable=SC2034  # read through ${!start}
+fresh="$ph/system:/usr/bin:/bin"
+# shellcheck disable=SC2034
+populated="$ph/system:/usr/bin:/bin:$ph/go/bin:$ph/.local/bin:$ph/.local/bin:$ph/.bun/bin"
+# .bash_profile re-execs Bash 3.2 as Homebrew's Bash, which drops -c.
+shell="$BASH"
+if (( BASH_VERSINFO[0] < 4 )) && [[ -x /opt/homebrew/bin/bash ]]; then
+  shell=/opt/homebrew/bin/bash
+fi
+for mode in -lc -ic -lic; do
+  for start in fresh populated; do
+    # shellcheck disable=SC2016  # expanded by the inner shell
+    got="$(env -i HOME="$ph" PATH="${!start}" "$shell" "$mode" '
+      command -v probe probe-bun probe-go
+      tr : "\n" <<<"$PATH" | grep -E "/(\.local|\.bun|go)/bin$" | sort | uniq -d' 2>/dev/null)"
+    check "bash $mode, $start PATH: user tools win, listed once" test "$got" = \
+      "$ph/.local/bin/probe
+$ph/.bun/bin/probe-bun
+$ph/go/bin/probe-go"
+  done
+done
+rm -rf "$ph"
+
 # ── Summary ────────────────────────────────────────────────────────────────
 echo ""
 total=$((pass + fail))

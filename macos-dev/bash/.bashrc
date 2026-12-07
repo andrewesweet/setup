@@ -3,12 +3,19 @@
 
 # ── PATH for every shell ────────────────────────────────────────────────────
 # Non-interactive shells (`ssh host command`, `bash -lc`) stop at the guard
-# below but still need user-installed tools. ~/.local/bin ends up first.
-for _dir in "$HOME/go/bin" "$HOME/.bun/bin" "$HOME/.local/bin"; do
-  [[ -d "$_dir" && ":$PATH:" != *":$_dir:"* ]] && PATH="$_dir:$PATH"
-done
-unset _dir
-export PATH
+# below but still need user-installed tools. Each folder is moved to the front,
+# never added twice; ~/.local/bin ends up first.
+_user_path() {
+  local dir path=":$PATH:"
+  for dir in "$HOME/go/bin" "$HOME/.bun/bin" "$HOME/.local/bin"; do
+    [[ -d "$dir" ]] || continue
+    while [[ "$path" == *":$dir:"* ]]; do path="${path/":$dir:"/:}"; done
+    path=":$dir$path"
+  done
+  path="${path#:}"
+  export PATH="${path%:}"
+}
+_user_path
 
 # ── 1. Guard ────────────────────────────────────────────────────────────────
 [[ $- != *i* ]] && return
@@ -68,13 +75,10 @@ if [[ -z "${DOTFILES:-}" ]]; then
 fi
 export DOTFILES="${DOTFILES:-$HOME/.dotfiles}"
 
-# User-local tool paths. Prepended so user-installed versions take priority.
+# User-local tool paths take priority over Homebrew, so move them ahead again.
 # Security note: these directories MUST NOT contain untrusted binaries —
 # an attacker with write access here could shadow tools invoked by eval below.
-# Prepended again for interactive shells so they stay ahead of Homebrew.
-[[ -d "$HOME/go/bin" ]] && export PATH="$HOME/go/bin:$PATH"
-[[ -d "$HOME/.bun/bin" ]] && export PATH="$HOME/.bun/bin:$PATH"
-[[ -d "$HOME/.local/bin" ]] && export PATH="$HOME/.local/bin:$PATH"
+_user_path
 
 # OpenCode personal overrides (layers between global and project config).
 # Team baseline:  ~/.config/opencode/         (symlinked from dotfiles)
@@ -106,9 +110,7 @@ bind -m vi-insert '"\C-e": end-of-line'
 # ── 6. History ──────────────────────────────────────────────────────────────
 export HISTSIZE=100000
 export HISTFILESIZE=200000
-export HISTCONTROL=ignoredups:erasedups
-# No `ignorespace`: kitty's shell integration cannot put a command hidden by a
-# leading space into the window title. Such commands are therefore saved.
+export HISTCONTROL=ignoreboth:erasedups
 export HISTTIMEFORMAT='%F %T '
 shopt -s histappend
 shopt -s cmdhist

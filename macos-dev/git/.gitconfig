@@ -2,6 +2,10 @@
 # User identity is in ~/.gitconfig.local (gitignored, per-machine).
 # See docs/design/git.md for the specification.
 
+# Ahead of the include so that ~/.gitconfig.local can turn it off.
+[rerere]
+    enabled = true
+
 [include]
     path = ~/.gitconfig.local
 
@@ -103,5 +107,3 @@
     branch    = "#9580FF"       # DRACULA_PRO_BLUE
     nobranch  = "#FF80BF"       # DRACULA_PRO_MAGENTA
     header    = "#7970A9"       # DRACULA_PRO_COMMENT
-[rerere]
-	enabled = true

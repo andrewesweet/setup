@@ -77,7 +77,8 @@ shfmt                brew:shfmt                     apt:-                   apk:
 markdownlint-cli2    brew:markdownlint-cli2         apt:-                   apk:-
 
 # ── Terraform ────────────────────────────────────────────────────────────────
-tflint               brew:tflint                    apt:-                   apk:-
+# tflint is a cask from its upstream tap (see Brewfile).
+tflint               brew:terraform-linters/tap/tflint apt:-                   apk:-
 
 # ── GitHub Actions ───────────────────────────────────────────────────────────
 actionlint           brew:actionlint                apt:-                   apk:actionlint

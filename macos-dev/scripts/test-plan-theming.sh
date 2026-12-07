@@ -479,12 +479,29 @@ TV_THEME="television/themes/dracula-pro.toml"
 check "$TV_THEME exists"                         test -f "$TV_THEME"
 check "television/config.toml theme = dracula-pro" \
   grep -qE '^\s*theme\s*=\s*"dracula-pro"'       television/config.toml
-for hex in "$DRACULA_PRO_BACKGROUND" "$DRACULA_PRO_FOREGROUND" "$DRACULA_PRO_SELECTION" \
-           "$DRACULA_PRO_COMMENT" "$DRACULA_PRO_RED" "$DRACULA_PRO_GREEN" \
-           "$DRACULA_PRO_YELLOW" "$DRACULA_PRO_BLUE" "$DRACULA_PRO_MAGENTA" \
+# Television's theme schema has no slot for SELECTION, RED or YELLOW.
+for hex in "$DRACULA_PRO_BACKGROUND" "$DRACULA_PRO_FOREGROUND" "$DRACULA_PRO_COMMENT" \
+           "$DRACULA_PRO_GREEN" "$DRACULA_PRO_BLUE" "$DRACULA_PRO_MAGENTA" \
            "$DRACULA_PRO_CYAN" "$DRACULA_PRO_ORANGE"; do
-  check "television theme references $hex"       grep -qiF "$hex" "$TV_THEME"
+  check "television theme sets a colour to $hex" \
+    grep -qiE "^[a-z_]+[[:space:]]*=[[:space:]]*\"$hex\"" "$TV_THEME"
 done
+# The real consumer: Television exits 1 with a parse error on a theme it cannot
+# load, and otherwise stays open until the timeout stops it (status 124).
+if command -v tv >/dev/null 2>&1 && script -qec true /dev/null >/dev/null 2>&1; then
+  tv_home="$(mktemp -d)"
+  mkdir -p "$tv_home/.config/television"
+  cp television/config.toml "$tv_home/.config/television/"
+  cp -r television/themes "$tv_home/.config/television/"
+  tv_out="$(cd "$tv_home" && env HOME="$tv_home" XDG_CONFIG_HOME="$tv_home/.config" \
+    SHELL=/bin/sh TERM=xterm-256color \
+    timeout 20 script -qec 'stty cols 120 rows 40; echo a | timeout 3 tv; echo "status=$?"' /dev/null \
+    2>&1 < <(sleep 5))"
+  check "television loads the dracula-pro theme" grep -qa 'status=124' <<<"$tv_out"
+  rm -rf "$tv_home"
+else
+  skp "television loads the dracula-pro theme" "needs tv and util-linux script"
+fi
 check "install-macos.sh links television/themes" \
   grep -qE 'link\s+television/themes\s+\.config/television/themes' install-macos.sh
 check "install-wsl.sh   links television/themes" \

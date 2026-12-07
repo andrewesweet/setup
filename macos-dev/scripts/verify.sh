@@ -77,7 +77,6 @@ common_links=(
   ".config/opencode/tui.jsonc"
   ".config/opencode/instructions/git-conventions.md"
   ".config/opencode/instructions/scratch-dirs.md"
-  ".config/mise/config.toml"
   ".config/nvim"
   ".local/bin/dev"
 )
@@ -88,11 +87,15 @@ done
 
 # Platform-specific symlinks
 if [[ "$PLATFORM" == "macos" ]]; then
+  check "symlink: ~/.config/mise/config.toml" test -L "$HOME/.config/mise/config.toml"
   check "symlink: VS Code settings (macOS)" \
     test -L "$HOME/Library/Application Support/Code/User/settings.json"
   check "symlink: VS Code extensions (macOS)" \
     test -L "$HOME/Library/Application Support/Code/User/extensions.json"
 elif [[ "$PLATFORM" == "wsl" || "$PLATFORM" == "linux" ]]; then
+  # host-up owns the mise config on Linux: absent or anyone else's is fine.
+  check "mise config not linked by setup" \
+    test ! "$HOME/.config/mise/config.toml" -ef "$REPO_ROOT/mise/config.toml"
   check "symlink: VS Code settings (WSL)" \
     test -L "$HOME/.vscode-server/data/Machine/settings.json"
 fi
