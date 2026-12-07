@@ -2,6 +2,10 @@
 # User identity is in ~/.gitconfig.local (gitignored, per-machine).
 # See docs/design/git.md for the specification.
 
+# Ahead of the include so that ~/.gitconfig.local can turn it off.
+[rerere]
+    enabled = true
+
 [include]
     path = ~/.gitconfig.local
 

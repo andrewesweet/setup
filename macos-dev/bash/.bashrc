@@ -1,6 +1,22 @@
 # .bashrc — interactive shell configuration
 # Structured as 14 numbered sections. See docs/design/shell.md for the spec.
 
+# ── PATH for every shell ────────────────────────────────────────────────────
+# Non-interactive shells (`ssh host command`, `bash -lc`) stop at the guard
+# below but still need user-installed tools. Each folder is moved to the front,
+# never added twice; ~/.local/bin ends up first.
+_user_path() {
+  local dir path=":$PATH:"
+  for dir in "$HOME/go/bin" "$HOME/.bun/bin" "$HOME/.local/bin"; do
+    [[ -d "$dir" ]] || continue
+    while [[ "$path" == *":$dir:"* ]]; do path="${path/":$dir:"/:}"; done
+    path=":$dir$path"
+  done
+  path="${path#:}"
+  export PATH="${path%:}"
+}
+_user_path
+
 # ── 1. Guard ────────────────────────────────────────────────────────────────
 [[ $- != *i* ]] && return
 
@@ -59,11 +75,10 @@ if [[ -z "${DOTFILES:-}" ]]; then
 fi
 export DOTFILES="${DOTFILES:-$HOME/.dotfiles}"
 
-# User-local tool paths. Prepended so user-installed versions take priority.
+# User-local tool paths take priority over Homebrew, so move them ahead again.
 # Security note: these directories MUST NOT contain untrusted binaries —
 # an attacker with write access here could shadow tools invoked by eval below.
-[[ -d "$HOME/.bun/bin" ]] && export PATH="$HOME/.bun/bin:$PATH"
-[[ -d "$HOME/.local/bin" ]] && export PATH="$HOME/.local/bin:$PATH"
+_user_path
 
 # OpenCode personal overrides (layers between global and project config).
 # Team baseline:  ~/.config/opencode/         (symlinked from dotfiles)

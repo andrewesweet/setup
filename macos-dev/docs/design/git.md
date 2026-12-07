@@ -91,6 +91,7 @@ The primary git configuration file contains user identity, core behaviors, diff/
 - Interactive staging (`git add -i`) MUST use delta for syntax highlighting via `interactive.diffFilter`.
 - The `difftastic` tool is the primary diff engine, invoked by `git difftool`.
 - VS Code is the merge conflict resolution tool, blocking until resolved with `code --wait`.
+- `rerere.enabled = true` MUST be set above the `~/.gitconfig.local` include, so a machine can turn it off.
 - Pull operations MUST rebase instead of merge by default (`pull.rebase = true`).
 - Rebase operations MUST automatically stash and squash fixup commits (`rebase.autoStash`, `rebase.autoSquash`).
 - Push MUST default to the current branch and auto-track remote branches (`push.default`, `push.autoSetupRemote`).

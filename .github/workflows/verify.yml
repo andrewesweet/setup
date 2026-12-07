@@ -1,8 +1,9 @@
 # .github/workflows/verify.yml
 # CI for the macos-dev dotfiles setup.
 #
-# Fast jobs (lint, macos-verify) run on non-draft PRs and gate the merge.
-# Slow jobs (macos-install, wsl-install) run on push to main and on demand.
+# Fast jobs (lint, macos-verify) and the full installs (macos-install,
+# ubuntu-install, wsl-install) run on non-draft PRs, pushes to main and demand.
+# host-up pins a commit of this repository, so installs are proven before merge.
 
 name: verify
 
@@ -55,6 +56,9 @@ jobs:
 
       - name: Tool manifest drift check
         run: bash macos-dev/scripts/check-tool-manifest.sh
+
+      - name: Linux installer leaves other owners' files alone
+        run: bash macos-dev/scripts/test-linux-installer.sh
 
       - name: Plan 2 bash config smoke tests
         run: bash macos-dev/scripts/test-plan2.sh
@@ -248,11 +252,11 @@ jobs:
           }
           rm -rf /tmp/dotfiles-test
 
-  # ── Tier 3: full macOS install (merge to main + manual dispatch) ─────────
+  # ── Tier 3: full macOS install ────────────────────────────────────────────
   macos-install:
     name: macos-install
     runs-on: macos-latest
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     timeout-minutes: 45
     steps:
       - name: Checkout
@@ -280,26 +284,56 @@ jobs:
       - name: Verify tools installed (test-tool-installs.sh)
         run: bash macos-dev/container/test-tool-installs.sh || true
 
-  # ── Tier 3: full WSL2 install (merge to main + manual dispatch) ──────────
-  wsl-install:
-    name: wsl-install
-    runs-on: windows-latest
-    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+  # ── Tier 3: full native Ubuntu install ───────────────────────────────────
+  ubuntu-install:
+    name: ubuntu-install
+    runs-on: ubuntu-24.04
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
     timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install WSL2 with Ubuntu-22.04
-        uses: Vampire/setup-wsl@v3
+      - name: Run install-wsl.sh on native Ubuntu
+        env:
+          SKIP_DRACULA_PRO: "1"
+        run: bash macos-dev/install-wsl.sh < /dev/null
+
+      - name: Check the installed state
+        run: bash macos-dev/scripts/test-installed-state.sh native
+
+      - name: Check what the installed OpenCode does with the config
+        run: bash macos-dev/scripts/test-opencode-runtime.sh "$HOME/.bun/bin/opencode"
+
+  # ── Tier 3: full WSL2 install ────────────────────────────────────────────
+  wsl-install:
+    name: wsl-install
+    runs-on: windows-latest
+    if: github.event_name != 'pull_request' || github.event.pull_request.draft == false
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install WSL2 with Ubuntu-24.04
+        uses: Vampire/setup-wsl@v7
         with:
-          distribution: Ubuntu-22.04
+          distribution: Ubuntu-24.04
+          # v3 installed WSL1 whatever the runner supports.
+          wsl-version: "2"
+          wsl-conf: |
+            [boot]
+            systemd = true
           update: "true"
           additional-packages: |
             bash
             sudo
             curl
             ca-certificates
+
+      - name: Confirm the distribution runs under WSL2
+        shell: wsl-bash {0}
+        run: grep -q WSL2 /proc/sys/kernel/osrelease
 
       - name: Run install-wsl.sh inside WSL2
         shell: wsl-bash {0}
@@ -311,7 +345,20 @@ jobs:
           export SKIP_DRACULA_PRO=1
           set -e
           cd "$(pwd)"
-          bash macos-dev/install-wsl.sh
+          bash macos-dev/install-wsl.sh < /dev/null
+
+      - name: Check the installed state inside WSL2
+        shell: wsl-bash {0}
+        run: bash macos-dev/scripts/test-installed-state.sh wsl
+
+      - name: Check a systemd user service receives the GUI variables
+        shell: wsl-bash {0}
+        run: |
+          set -eo pipefail
+          systemctl start "user@$(id -u).service"
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          systemctl --user daemon-reload
+          systemd-run --user --wait --pipe --quiet env | bash macos-dev/scripts/test-wsl-gui-env.sh
 
       - name: bash -n inside WSL2 (paranoia check)
         shell: wsl-bash {0}

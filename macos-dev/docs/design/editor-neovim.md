@@ -39,19 +39,17 @@ opt.listchars = { tab = "→ ", trail = "·", nbsp = "␣" }
 opt.clipboard = "unnamedplus"
 ```
 
-## lua/config/autocmds.lua
+## GitHub Actions filetype detection (lua/config/options.lua)
 
-The following autocmds MUST be configured:
-
-### GitHub Actions Filetype Detection
-
-GitHub Actions filetype detection (yaml.github) MUST be implemented:
+GitHub Actions filetype detection (yaml.github) MUST run at init, in
+`options.lua`: `autocmds.lua` loads too late for a file named on the command
+line. The patterns MUST NOT end in `$`.
 
 ```lua
 vim.filetype.add({
   pattern = {
-    ['.*/%.github/workflows/[^/]+%.ya?ml$'] = 'yaml.github',
-    ['.*/%.github/actions/[^/]+/action%.ya?ml$'] = 'yaml.github',
+    ['.+/%.github/workflows/[^/]+%.ya?ml'] = 'yaml.github',
+    ['.+/%.github/actions/[^/]+/action%.ya?ml'] = 'yaml.github',
   },
   filename = {
     ['action.yml']  = 'yaml.github',
@@ -61,7 +59,11 @@ vim.filetype.add({
 vim.treesitter.language.register('yaml', 'yaml.github')
 ```
 
-### Additional Autocmds
+In `yaml.github` buffers, a diagnostic spanning several lines MUST be underlined
+on its first line only, through Neovim's own underline handler. Other buffers
+keep the default rendering.
+
+## lua/config/autocmds.lua
 
 Auto-resize splits on VimResized.
 
@@ -123,9 +125,22 @@ return {
         },
         gh_actions_ls = {
           filetypes = { "yaml.github" },
-          root_dir = function(fname)
-            return vim.fs.root(fname, ".git")
+          -- Neovim 0.11+ signature. A workflow's root is its own folder;
+          -- other yaml.github files take the repository root.
+          root_dir = function(bufnr, on_dir)
+            local parent = vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr))
+            if vim.endswith(parent, "/.github/workflows") then
+              on_dir(parent)
+              return
+            end
+            local root = vim.fs.root(bufnr, { ".git", ".github" })
+            if root then
+              on_dir(root)
+            end
           end,
+          -- Required by the server; MUST stay empty so no GitHub sign-in
+          -- token reaches it or Neovim's log.
+          init_options = { sessionToken = "" },
         },
         jsonls = {
           settings = {
@@ -176,8 +191,8 @@ return {
         go = { "gofumpt", "goimports" },
         terraform = { "terraform_fmt" },
         tf = { "terraform_fmt" },
-        ["yaml.github"] = { "prettier" },
-        yaml = { "prettier" },
+        ["yaml.github"] = { "yamlfmt" },
+        yaml = { "yamlfmt" },
         json = { "prettier" },
         markdown = { "prettier" },
       },
@@ -214,7 +229,7 @@ return {
         shellcheck = { args = { "--severity=warning", "--shell=bash" } },
         golangcilint = { args = { "run", "--output.formats.text.path=stderr", "--issues-exit-code=1" } },
         tflint = { args = { "--format", "compact" } },
-        zizmor = { args = { "--format", "plain", "--no-progress" } },
+        -- zizmor keeps nvim-lint's default arguments, which its parser needs.
       },
     },
   },
@@ -257,7 +272,7 @@ return {
       { "<leader>fz", "<cmd>FzfLua zoxide<cr>", desc = "Zoxide dirs" },
     },
     opts = {
-      fzf_opts = { ["--bind"] = "ctrl-j:down,ctrl-k:up" },
+      keymap = { fzf = { true, ["ctrl-j"] = "down", ["ctrl-k"] = "up" } },
       winopts = { height = 0.4, width = 1.0, row = 1.0 },
     },
   },
@@ -296,7 +311,7 @@ return {
 ```
 
 **Key requirements:**
-- fzf-lua MUST set fzf_opts explicitly to isolate from shell FZF_DEFAULT_OPTS.
+- fzf-lua MUST bind Ctrl-J and Ctrl-K through its `keymap.fzf` option, which keeps its default bindings. Shell `FZF_DEFAULT_OPTS` still apply.
 - `<leader>fs` MUST equal live_grep (matches shell fs alias).
 - `<leader>fw` MUST equal grep_cword.
 - Esc in lazygit floating terminal: LazyVim SHOULD handle this. If not, add `vim.keymap.set("t", "<Esc><Esc>", "<C-\\><C-n>")` to keymaps.lua.

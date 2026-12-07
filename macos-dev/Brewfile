@@ -75,7 +75,10 @@ brew "shfmt"
 brew "markdownlint-cli2"
 
 # ── Terraform ────────────────────────────────────────────────────────────────
-brew "tflint"
+# tflint left homebrew-core; upstream ships it as a cask in its own tap.
+# Homebrew 6 loads a non-official formula or cask only when it is trusted.
+tap "terraform-linters/tap"
+cask "terraform-linters/tap/tflint", trusted: true
 
 # ── GitHub Actions ───────────────────────────────────────────────────────────
 brew "actionlint"
@@ -123,7 +126,7 @@ cask "codeql"
 # Note: bun was removed from homebrew-core and is now distributed only via
 # the official oven-sh/bun tap. See https://bun.sh/docs/installation
 tap "oven-sh/bun"
-brew "oven-sh/bun/bun"
+brew "oven-sh/bun/bun", trusted: true
 
 # ── Neovim ───────────────────────────────────────────────────────────────────
 # Note: node is intentionally NOT installed via Homebrew. It is managed
@@ -135,7 +138,7 @@ brew "direnv"
 
 # ── Taps ─────────────────────────────────────────────────────────────────────
 tap "charmbracelet/tap"
-brew "charmbracelet/tap/freeze"
+brew "charmbracelet/tap/freeze", trusted: true
 
 # ── Shell-agnostic tools (Layer 1b-i) ───────────────────────────────────────
 # sesh: tmux session manager (CLI picker — complements tmux-sessionx plugin)
@@ -153,7 +156,7 @@ brew "rip2"
 brew "jqp"
 # diffnav: file-tree nav UI on top of delta (used as gh-dash pager in 1b-iii)
 tap "dlvhdr/formulae"
-brew "dlvhdr/formulae/diffnav"
+brew "dlvhdr/formulae/diffnav", trusted: true
 # carapace: cross-shell completion bridge
 brew "carapace"
 
@@ -165,17 +168,17 @@ cask "visual-studio-code"
 # Pin the minimum version in this comment if breaking changes are seen:
 #   Last verified compatible: AeroSpace 0.x.y (check nikitabobko/aerospace releases)
 tap "nikitabobko/tap"
-cask "nikitabobko/tap/aerospace"
+cask "nikitabobko/tap/aerospace", trusted: true
 
 # ── Desktop · status bar & focus indicator (Layer 1 desktop) ──────────
 tap "FelixKratz/formulae"
-brew "FelixKratz/formulae/sketchybar"
-brew "FelixKratz/formulae/borders"
+brew "FelixKratz/formulae/sketchybar", trusted: true
+brew "FelixKratz/formulae/borders", trusted: true
 
 # ── Desktop · keyboard (Layer 2 desktop) ──────────────────────────────
 cask "hammerspoon"
 tap "koekeishiya/formulae"
-brew "koekeishiya/formulae/skhd"
+brew "koekeishiya/formulae/skhd", trusted: true
 # Karabiner-Elements cask is deferred — see design Appendix B.
 # karabiner/complex_modifications/desktop-layer2.json ships dormant
 # and is only symlinked when DESKTOP_LAYER2_USE_KARABINER=true.

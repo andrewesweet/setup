@@ -70,7 +70,8 @@ brew "shfmt"
 brew "markdownlint-cli2"
 
 # Terraform
-brew "tflint"
+tap "terraform-linters/tap"
+cask "terraform-linters/tap/tflint", trusted: true
 
 # GitHub Actions
 brew "actionlint"
@@ -102,7 +103,8 @@ brew "cloud-sql-proxy"
 brew "codeql"
 
 # OpenCode runtime
-brew "bun"
+tap "oven-sh/bun"
+brew "oven-sh/bun/bun", trusted: true
 
 # Neovim
 brew "neovim"
@@ -112,7 +114,7 @@ brew "direnv"
 
 # Taps
 tap "charmbracelet/tap"
-brew "charmbracelet/tap/freeze"
+brew "charmbracelet/tap/freeze", trusted: true
 
 # VS Code (macOS only)
 cask "visual-studio-code"
@@ -124,6 +126,8 @@ cask "visual-studio-code"
 
 The Brewfile MUST satisfy the following requirements:
 
+- Every formula or cask from a non-official tap MUST carry `trusted: true`;
+  Homebrew 6 refuses to load it otherwise.
 - `tap "homebrew/bundle"` MUST NOT be included (deprecated since Homebrew 4.x)
 - tenv conflicts with atmos in Homebrew. If atmos is present, unlink it first.
 - tf-summarize uses `-v` for version (not `--version`)
@@ -213,6 +217,8 @@ The WSL installation script MUST follow the same structure as install-macos.sh w
 3. Install scripts MUST be provided for tools not in apt or with stale versions: starship, mise, uv, fzf, zoxide, bat, delta, fd, ripgrep, lazygit, btop, lnav, glow, neovim, kitty, bun, podman, gcloud SDK, codeql
 4. gcloud components MUST be installed as separate apt packages (NOT `gcloud components install`)
 5. VS Code symlink MUST point to `~/.vscode-server/data/Machine/settings.json`
+   - `environment.d/wsl-gui.conf` MUST be linked on WSL2 only, judged by the kernel release; on native Linux or WSL1 it would force the d3d12 GL driver. It reaches systemd user services and their children only; machine-specific values such as a GPU adapter name belong in an untracked `~/.config/environment.d/zz-local.conf`
+   - `~/.config/mise/config.toml` MUST NOT be linked on Linux; host-up owns it
 6. Supply chain considerations SHOULD pin versions and verify checksums for curl-pipe-bash installs
 
 ## tools.txt

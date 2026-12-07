@@ -136,7 +136,7 @@ check "install-wsl.sh has loud-fail error message"            \
 
 # Runtime: run the preflight in isolation with HOME redirected and confirm exit codes.
 if [[ "$FULL" == true ]]; then
-  tmphome="$(mktemp -d)"
+  tmphome="$(mktemp -d)" || exit 2
   # Absent + unset → must fail non-zero with the error message
   out_absent_unset="$(HOME="$tmphome" SKIP_DRACULA_PRO='' bash -c '
     set +e

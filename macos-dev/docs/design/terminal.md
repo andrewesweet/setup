@@ -11,6 +11,9 @@ This design specification defines the terminal configuration for dotfiles across
 
 ## Kitty Configuration
 
+`kitty.conf` MUST end with `globinclude local.conf`, which reads the untracked
+per-machine file `~/.config/kitty/local.conf` and stays quiet when it is absent.
+
 ### Font and Display
 
 - Font family: JetBrains Mono

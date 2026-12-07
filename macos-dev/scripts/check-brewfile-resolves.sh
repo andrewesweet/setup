@@ -54,6 +54,24 @@ while IFS= read -r tap; do
   fi
 done < <(grep -oE '^tap "[^"]+"' "$BREWFILE" | sed -E 's/^tap "(.*)"$/\1/')
 
+# Homebrew 6 refuses to load a non-official item until it is trusted, so trust
+# exactly the items the Brewfile declares as trusted, as `brew bundle` would.
+# The trust file lives in a throwaway folder: checking a Brewfile must not
+# change what this account trusts.
+if ! trust_dir="$(mktemp -d)"; then
+  echo "ERROR: no throwaway folder for Homebrew's trust file; trusting nothing" >&2
+  exit 2
+fi
+export XDG_CONFIG_HOME="$trust_dir"
+trap 'rm -rf "$trust_dir"' EXIT
+while read -r kind name; do
+  [[ -z "$name" ]] && continue
+  if ! brew trust "--$kind" "$name" >/dev/null; then
+    printf "  \033[0;31m✗\033[0m brew trust --%s %s failed\n" "$kind" "$name"
+    fail=$((fail + 1))
+  fi
+done < <(sed -nE 's/^brew "([^"]+)".*trusted: true.*/formula \1/p; s/^cask "([^"]+)".*trusted: true.*/cask \1/p' "$BREWFILE")
+
 # ── Pass 2: brew formulae ─────────────────────────────────────────────
 while IFS= read -r formula; do
   [[ -z "$formula" ]] && continue

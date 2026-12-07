@@ -56,6 +56,11 @@ esac
 
 ### 3. PATH setup (MUST be before any evals)
 
+User tool folders (`~/go/bin`, `~/.bun/bin`, `~/.local/bin`) MUST be moved to
+the front of PATH above the interactive guard, so `ssh host command` and
+`bash -lc` find them, and again after the Homebrew prefix. One routine does
+both and never adds a folder twice.
+
 ```bash
 # Homebrew prefix (dynamic detection)
 if [[ $_OS == macos ]]; then
@@ -66,11 +71,7 @@ fi
 # Set by install script. Defaults to script's own directory.
 export DOTFILES="${DOTFILES:-$HOME/.dotfiles}"
 
-# ~/.bun/bin (Node.js toolchain)
-[[ -d "$HOME/.bun/bin" ]] && export PATH="$HOME/.bun/bin:$PATH"
-
-# ~/.local/bin (user-installed tools)
-[[ -d "$HOME/.local/bin" ]] && export PATH="$HOME/.local/bin:$PATH"
+_user_path  # defined above the guard
 ```
 
 ### 4. Bash completion (REQUIRED)
