@@ -15,7 +15,7 @@
 set -uo pipefail
 
 DOTFILES="$(cd -P "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-work="$(mktemp -d)"
+work="$(mktemp -d)" || exit 2
 trap 'rm -rf "$work"' EXIT
 
 mkdir "$work/stand-ins"

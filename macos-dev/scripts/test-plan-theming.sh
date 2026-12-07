@@ -136,7 +136,7 @@ check "install-wsl.sh has loud-fail error message"            \
 
 # Runtime: run the preflight in isolation with HOME redirected and confirm exit codes.
 if [[ "$FULL" == true ]]; then
-  tmphome="$(mktemp -d)"
+  tmphome="$(mktemp -d)" || exit 2
   # Absent + unset → must fail non-zero with the error message
   out_absent_unset="$(HOME="$tmphome" SKIP_DRACULA_PRO='' bash -c '
     set +e
@@ -489,7 +489,7 @@ done
 # The real consumer: Television exits 1 with a parse error on a theme it cannot
 # load, and otherwise stays open until the timeout stops it (status 124).
 if command -v tv >/dev/null 2>&1 && script -qec true /dev/null >/dev/null 2>&1; then
-  tv_home="$(mktemp -d)"
+  tv_home="$(mktemp -d)" || exit 2
   mkdir -p "$tv_home/.config/television"
   cp television/config.toml "$tv_home/.config/television/"
   cp -r television/themes "$tv_home/.config/television/"

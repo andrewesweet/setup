@@ -30,7 +30,7 @@ check() {
   fi
 }
 
-home="$(mktemp -d)"
+home="$(mktemp -d)" || exit 2
 trap 'rm -rf "$home"' EXIT
 mkdir -p "$home/.config/opencode" "$home/work"
 cp "$DOTFILES/opencode/opencode.jsonc" "$home/.config/opencode/"

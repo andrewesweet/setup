@@ -269,7 +269,7 @@ check "wsl: log line preserved"    grep -q 'log "symlinking configs"' "$REPO_ROO
 # prefer them, and no folder is listed twice.
 echo ""
 echo "PATH lookup:"
-ph="$(mktemp -d)"
+ph="$(mktemp -d)" || exit 2
 ln -s "$REPO_ROOT/bash/.bash_profile" "$ph/.bash_profile"
 ln -s "$REPO_ROOT/bash/.bashrc" "$ph/.bashrc"
 mkdir -p "$ph/.local/bin" "$ph/.bun/bin" "$ph/go/bin" "$ph/system"

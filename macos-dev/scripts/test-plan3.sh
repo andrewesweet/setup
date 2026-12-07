@@ -48,7 +48,7 @@ check ".gitignore_global exists"   test -f "$REPO_ROOT/git/.gitignore_global"
 
 # ── rerere default and local opt-out ───────────────────────────────────────
 # Intent: one shared default on both hosts that a machine may still turn off.
-rerere_home="$(mktemp -d)"
+rerere_home="$(mktemp -d)" || exit 2
 cp "$REPO_ROOT/git/.gitconfig" "$rerere_home/.gitconfig"
 rerere() { env -i HOME="$rerere_home" PATH="$PATH" git config --global --includes --get rerere.enabled; }
 check "rerere on by default"                 test "$(rerere)" = true

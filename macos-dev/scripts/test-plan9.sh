@@ -203,7 +203,7 @@ print("present" if "@mlflow/opencode" in c.get("plugin", []) else "absent")' "$1
 otel_flag()     { scaffold_fields "$1" | sed -n 1p; }
 mlflow_plugin() { scaffold_fields "$1" | sed -n 2p; }
 
-scaffold_home="$(mktemp -d)"
+scaffold_home="$(mktemp -d)" || exit 2
 scaffold_file="$scaffold_home/.config/opencode-local/opencode.jsonc"
 # shellcheck source=lib/opencode-local-scaffold.sh disable=SC1091
 source "$REPO_ROOT/scripts/lib/opencode-local-scaffold.sh"

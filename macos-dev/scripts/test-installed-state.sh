@@ -49,7 +49,7 @@ else
   check "no WSL GUI variables on native Linux" absent .config/environment.d/wsl-gui.conf
 fi
 
-repo="$(mktemp -d)"
+repo="$(mktemp -d)" || exit 2
 git init -q "$repo"
 check "git ignores Claude local settings" git -C "$repo" check-ignore -q .claude/settings.local.json
 rm -rf "$repo"
