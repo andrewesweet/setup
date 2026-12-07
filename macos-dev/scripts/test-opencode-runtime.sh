@@ -47,7 +47,11 @@ private=()
 [[ "$version" == 1.* ]] || private=(--standalone)
 
 models="$(oc timeout 120 "$opencode" models "${private[@]}")"
-check "model list is not empty" grep -q '/' <<<"$models"
+models_status=$?
+# Without a real list, no OpenAI model in it would prove nothing.
+check "model list command succeeds" test "$models_status" -eq 0
+check "model list has a provider/model row" \
+  grep -qE '^[a-z0-9][a-z0-9._-]*/[A-Za-z0-9._:/-]+$' <<<"$models"
 # shellcheck disable=SC2016  # expanded by the inner shell
 check "no OpenAI model is listed" bash -c '! grep -q "^openai/" <<<"$1"' _ "$models"
 

@@ -4,7 +4,7 @@
 #
 # Intent: host-up owns ~/.config/mise/config.toml on Linux, so the installer
 # and verify.sh leave it alone whether it is absent, a file or someone's link;
-# the WSL GUI variables are installed on WSL only and a machine can override
+# the WSL GUI variables are installed on WSL2 only and a machine can override
 # them.
 #
 # Downloads and package managers are stand-ins, so only the installer's own
@@ -23,6 +23,12 @@ for cmd in sudo curl gh bun uv starship mise bat; do
   printf '#!/bin/sh\nexit 0\n' > "$work/stand-ins/$cmd"
   chmod +x "$work/stand-ins/$cmd"
 done
+# The kernel release is how the installer tells the platforms apart.
+cat > "$work/stand-ins/uname" <<'SH'
+#!/bin/sh
+if [ "$1" = -r ]; then echo "$KERNEL_RELEASE"; else exec /usr/bin/uname "$@"; fi
+SH
+chmod +x "$work/stand-ins/uname"
 
 fail=0
 check() {
@@ -44,12 +50,17 @@ new_home() {
   chmod +x "$home/.local/opt/nvim/bin/nvim"
 }
 
-# install <wsl|native>
+# install <wsl2|wsl1|native> [WSL_DISTRO_NAME=...]
 # shellcheck disable=SC2317,SC2329  # invoked through check
 install() {
-  local wsl=()
-  [[ "$1" == wsl ]] && wsl=(WSL_DISTRO_NAME=Ubuntu-24.04)
-  env -i HOME="$home" PATH="$work/stand-ins:/usr/bin:/bin" SKIP_DRACULA_PRO=1 "${wsl[@]}" \
+  local release
+  case "$1" in
+    wsl2) release=5.15.167.4-microsoft-standard-WSL2 ;;
+    wsl1) release=4.4.0-19041-Microsoft ;;
+    native) release=6.8.0-51-generic ;;
+  esac
+  env -i HOME="$home" PATH="$work/stand-ins:/usr/bin:/bin" SKIP_DRACULA_PRO=1 \
+    KERNEL_RELEASE="$release" "${@:2}" \
     bash "$DOTFILES/install-wsl.sh" </dev/null >"$home.log" 2>&1
 }
 
@@ -71,7 +82,7 @@ mise_state() {
 verifier_says() {
   local out
   out="$(env -i HOME="$home" PATH="/usr/bin:/bin" bash "$DOTFILES/scripts/verify.sh" 2>/dev/null)"
-  grep -qE "$1.*mise config not linked by setup" <<<"$out"
+  grep -qE "$1.*mise config is not this checkout's file" <<<"$out"
 }
 
 for case in absent file foreign-link; do
@@ -92,15 +103,24 @@ done
 
 new_home linked-by-setup
 ln -s "$DOTFILES/mise/config.toml" "$home/.config/mise/config.toml"
-check "verify.sh rejects a mise config linked into setup" verifier_says NOK
+check "verify.sh rejects a mise config linked into this checkout" verifier_says NOK
 
 # What systemd's user manager hands to its services.
 generator=/usr/lib/systemd/user-environment-generators/30-systemd-environment-d-generator
 gui_env() { env -i HOME="$home" XDG_CONFIG_HOME="$home/.config" "$generator"; }
-new_home wsl
-check "WSL: installer succeeds" install wsl
-check "WSL: user services get the D3D12 driver" grep -qx 'GALLIUM_DRIVER=d3d12' <<<"$(gui_env)"
+# WSL1, and a native shell that inherited the variable, are not WSL2.
+for platform in wsl1 native; do
+  new_home "$platform-with-distro-name"
+  check "$platform with WSL_DISTRO_NAME: installer succeeds" \
+    install "$platform" WSL_DISTRO_NAME=Ubuntu-24.04
+  check "$platform with WSL_DISTRO_NAME: no WSL GUI variables" \
+    test ! -e "$home/.config/environment.d/wsl-gui.conf"
+done
+
+new_home wsl2
+check "WSL2: installer succeeds" install wsl2 WSL_DISTRO_NAME=Ubuntu-24.04
+if gui_env | bash "$DOTFILES/scripts/test-wsl-gui-env.sh"; then :; else fail=1; fi
 printf 'GALLIUM_DRIVER=llvmpipe\n' > "$home/.config/environment.d/zz-local.conf"
-check "WSL: a local file overrides it" grep -qx 'GALLIUM_DRIVER=llvmpipe' <<<"$(gui_env)"
+check "WSL2: a local file overrides a variable" grep -qx 'GALLIUM_DRIVER=llvmpipe' <<<"$(gui_env)"
 
 exit "$fail"

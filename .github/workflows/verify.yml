@@ -358,7 +358,7 @@ jobs:
           systemctl start "user@$(id -u).service"
           export XDG_RUNTIME_DIR="/run/user/$(id -u)"
           systemctl --user daemon-reload
-          systemd-run --user --wait --pipe --quiet env | grep -x GALLIUM_DRIVER=d3d12
+          systemd-run --user --wait --pipe --quiet env | bash macos-dev/scripts/test-wsl-gui-env.sh
 
       - name: bash -n inside WSL2 (paranoia check)
         shell: wsl-bash {0}

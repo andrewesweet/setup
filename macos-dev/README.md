@@ -123,7 +123,7 @@ The installer scaffolds defaults where needed.
 | `~/.bashrc.local` | Extra shell config, aliases, exports |
 | `~/.gitconfig.local` | Work-specific Git author, signing key |
 | `~/.config/kitty/local.conf` | Per-machine kitty settings, such as window size |
-| `~/.config/environment.d/zz-local.conf` | WSL only: per-machine GUI variables, such as the GPU adapter |
+| `~/.config/environment.d/zz-local.conf` | WSL2 only: per-machine GUI variables, such as the GPU adapter |
 | `~/.config/opencode-local/opencode.jsonc` | Personal OpenCode overrides, scaffolded with the MLflow plugin; see scaffold rules below. |
 | `~/.config/opencode-local/` | Personal OpenCode agents, commands, modes, plugins |
 | `container/dev.env` | Environment variables for dev container |

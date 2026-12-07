@@ -217,7 +217,7 @@ The WSL installation script MUST follow the same structure as install-macos.sh w
 3. Install scripts MUST be provided for tools not in apt or with stale versions: starship, mise, uv, fzf, zoxide, bat, delta, fd, ripgrep, lazygit, btop, lnav, glow, neovim, kitty, bun, podman, gcloud SDK, codeql
 4. gcloud components MUST be installed as separate apt packages (NOT `gcloud components install`)
 5. VS Code symlink MUST point to `~/.vscode-server/data/Machine/settings.json`
-   - `environment.d/wsl-gui.conf` MUST be linked on WSL only; on native Linux it would force the d3d12 GL driver. It reaches systemd user services and their children only; machine-specific values such as a GPU adapter name belong in an untracked `~/.config/environment.d/zz-local.conf`
+   - `environment.d/wsl-gui.conf` MUST be linked on WSL2 only, judged by the kernel release; on native Linux or WSL1 it would force the d3d12 GL driver. It reaches systemd user services and their children only; machine-specific values such as a GPU adapter name belong in an untracked `~/.config/environment.d/zz-local.conf`
    - `~/.config/mise/config.toml` MUST NOT be linked on Linux; host-up owns it
 6. Supply chain considerations SHOULD pin versions and verify checksums for curl-pipe-bash installs
 

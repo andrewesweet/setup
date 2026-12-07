@@ -93,8 +93,9 @@ if [[ "$PLATFORM" == "macos" ]]; then
   check "symlink: VS Code extensions (macOS)" \
     test -L "$HOME/Library/Application Support/Code/User/extensions.json"
 elif [[ "$PLATFORM" == "wsl" || "$PLATFORM" == "linux" ]]; then
-  # host-up owns the mise config on Linux: absent or anyone else's is fine.
-  check "mise config not linked by setup" \
+  # host-up owns the mise config on Linux. This sees only a link into this
+  # checkout; one into another copy of setup, or a dangling one, passes.
+  check "mise config is not this checkout's file" \
     test ! "$HOME/.config/mise/config.toml" -ef "$REPO_ROOT/mise/config.toml"
   check "symlink: VS Code settings (WSL)" \
     test -L "$HOME/.vscode-server/data/Machine/settings.json"

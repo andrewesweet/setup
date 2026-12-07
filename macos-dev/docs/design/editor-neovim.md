@@ -125,9 +125,18 @@ return {
         },
         gh_actions_ls = {
           filetypes = { "yaml.github" },
-          -- Neovim 0.11+ signature; see plugins/ghactions.lua.
+          -- Neovim 0.11+ signature. A workflow's root is its own folder;
+          -- other yaml.github files take the repository root.
           root_dir = function(bufnr, on_dir)
-            on_dir(vim.fs.root(bufnr, { ".git", ".github" }))
+            local parent = vim.fs.dirname(vim.api.nvim_buf_get_name(bufnr))
+            if vim.endswith(parent, "/.github/workflows") then
+              on_dir(parent)
+              return
+            end
+            local root = vim.fs.root(bufnr, { ".git", ".github" })
+            if root then
+              on_dir(root)
+            end
           end,
           -- Required by the server; MUST stay empty so no GitHub sign-in
           -- token reaches it or Neovim's log.
@@ -182,8 +191,8 @@ return {
         go = { "gofumpt", "goimports" },
         terraform = { "terraform_fmt" },
         tf = { "terraform_fmt" },
-        ["yaml.github"] = { "prettier" },
-        yaml = { "prettier" },
+        ["yaml.github"] = { "yamlfmt" },
+        yaml = { "yamlfmt" },
         json = { "prettier" },
         markdown = { "prettier" },
       },

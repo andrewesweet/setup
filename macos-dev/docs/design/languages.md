@@ -107,8 +107,8 @@ rules:
 | Go | golangci-lint | gofumpt + goimports | gopls | gopls |
 | Bash | shellcheck | shfmt | — | bash-language-server |
 | Terraform | tflint | terraform fmt | — | terraform-ls |
-| YAML | yamllint | prettier | — | yaml-language-server |
-| GitHub Actions | actionlint + zizmor | prettier | — | gh-actions-language-server |
+| YAML | yamllint | yamlfmt | — | yaml-language-server |
+| GitHub Actions | actionlint + zizmor | yamlfmt | — | gh-actions-language-server |
 | JSON | — | prettier | — | json-lsp |
 | Markdown | markdownlint-cli2 | prettier | — | — |
 

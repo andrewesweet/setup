@@ -58,9 +58,12 @@ done < <(grep -oE '^tap "[^"]+"' "$BREWFILE" | sed -E 's/^tap "(.*)"$/\1/')
 # exactly the items the Brewfile declares as trusted, as `brew bundle` would.
 # The trust file lives in a throwaway folder: checking a Brewfile must not
 # change what this account trusts.
-XDG_CONFIG_HOME="$(mktemp -d)"
-export XDG_CONFIG_HOME
-trap 'rm -rf "$XDG_CONFIG_HOME"' EXIT
+if ! trust_dir="$(mktemp -d)"; then
+  echo "ERROR: no throwaway folder for Homebrew's trust file; trusting nothing" >&2
+  exit 2
+fi
+export XDG_CONFIG_HOME="$trust_dir"
+trap 'rm -rf "$trust_dir"' EXIT
 while read -r kind name; do
   [[ -z "$name" ]] && continue
   if ! brew trust "--$kind" "$name" >/dev/null; then
