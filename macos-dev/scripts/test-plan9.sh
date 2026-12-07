@@ -181,8 +181,6 @@ check "wsl: kitty link preserved (kitty.conf only — dracula-pro.conf removed b
 check "wsl: tmux links preserved"        test "$(grep -c 'link tmux/' "$REPO_ROOT/install-wsl.sh")" -eq 1
 check "wsl: starship links preserved"    test "$(grep -c 'link starship/' "$REPO_ROOT/install-wsl.sh")" -eq 1
 check "wsl: lazygit links preserved"     test "$(grep -c 'link lazygit/' "$REPO_ROOT/install-wsl.sh")" -eq 1
-# host-up owns the WSL mise config (commit "let host-up own WSL config").
-check "wsl: mise config left to host-up"  test "$(grep -c 'link mise/' "$REPO_ROOT/install-wsl.sh")" -eq 0
 
 # ── opencode-local scaffold (scripts/lib/opencode-local-scaffold.sh) ─────
 # Behavioural: run scaffold_opencode_local against a throwaway HOME and parse

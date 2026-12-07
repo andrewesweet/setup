@@ -118,7 +118,10 @@ for platform in wsl1 native; do
 done
 
 new_home wsl2
+printf '[tools]\nnode = "22"\n' > "$home/.config/mise/config.toml"
+before="$(mise_state)"
 check "WSL2: installer succeeds" install wsl2 WSL_DISTRO_NAME=Ubuntu-24.04
+check "WSL2: mise config left exactly as it was" test "$(mise_state)" = "$before"
 if gui_env | bash "$DOTFILES/scripts/test-wsl-gui-env.sh"; then :; else fail=1; fi
 printf 'GALLIUM_DRIVER=llvmpipe\n' > "$home/.config/environment.d/zz-local.conf"
 check "WSL2: a local file overrides a variable" grep -qx 'GALLIUM_DRIVER=llvmpipe' <<<"$(gui_env)"
