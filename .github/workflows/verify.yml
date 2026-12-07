@@ -321,6 +321,9 @@ jobs:
           distribution: Ubuntu-24.04
           # v3 installed WSL1 whatever the runner supports.
           wsl-version: "2"
+          wsl-conf: |
+            [boot]
+            systemd = true
           update: "true"
           additional-packages: |
             bash
@@ -347,6 +350,15 @@ jobs:
       - name: Check the installed state inside WSL2
         shell: wsl-bash {0}
         run: bash macos-dev/scripts/test-installed-state.sh wsl
+
+      - name: Check a systemd user service receives the GUI variables
+        shell: wsl-bash {0}
+        run: |
+          set -eo pipefail
+          systemctl start "user@$(id -u).service"
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          systemctl --user daemon-reload
+          systemd-run --user --wait --pipe --quiet env | grep -x GALLIUM_DRIVER=d3d12
 
       - name: bash -n inside WSL2 (paranoia check)
         shell: wsl-bash {0}
