@@ -680,6 +680,13 @@ link starship/starship.toml  .config/starship.toml
 link lazygit/config.yml      .config/lazygit/config.yml
 # host-up owns ~/.config/mise/config.toml on WSL.
 
+# GUI-session variables for Mesa/GL/xdg-desktop-portal under WSLg. WSL only:
+# on native Linux they would force the d3d12 driver and break GL. The kernel
+# release is checked because some WSL shells leave WSL_DISTRO_NAME unset.
+if [[ -n "${WSL_DISTRO_NAME:-}" ]] || grep -qi microsoft /proc/sys/kernel/osrelease; then
+  link environment.d/wsl-gui.conf  .config/environment.d/wsl-gui.conf
+fi
+
 # atuin (Plan Layer 1a)
 link atuin/config.toml        .config/atuin/config.toml
 

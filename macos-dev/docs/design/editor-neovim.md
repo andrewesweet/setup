@@ -39,19 +39,17 @@ opt.listchars = { tab = "→ ", trail = "·", nbsp = "␣" }
 opt.clipboard = "unnamedplus"
 ```
 
-## lua/config/autocmds.lua
+## GitHub Actions filetype detection (lua/config/options.lua)
 
-The following autocmds MUST be configured:
-
-### GitHub Actions Filetype Detection
-
-GitHub Actions filetype detection (yaml.github) MUST be implemented:
+GitHub Actions filetype detection (yaml.github) MUST run at init, in
+`options.lua`: `autocmds.lua` loads too late for a file named on the command
+line. The patterns MUST NOT end in `$`.
 
 ```lua
 vim.filetype.add({
   pattern = {
-    ['.*/%.github/workflows/[^/]+%.ya?ml$'] = 'yaml.github',
-    ['.*/%.github/actions/[^/]+/action%.ya?ml$'] = 'yaml.github',
+    ['.+/%.github/workflows/[^/]+%.ya?ml'] = 'yaml.github',
+    ['.+/%.github/actions/[^/]+/action%.ya?ml'] = 'yaml.github',
   },
   filename = {
     ['action.yml']  = 'yaml.github',
@@ -61,7 +59,7 @@ vim.filetype.add({
 vim.treesitter.language.register('yaml', 'yaml.github')
 ```
 
-### Additional Autocmds
+## lua/config/autocmds.lua
 
 Auto-resize splits on VimResized.
 
@@ -123,9 +121,13 @@ return {
         },
         gh_actions_ls = {
           filetypes = { "yaml.github" },
-          root_dir = function(fname)
-            return vim.fs.root(fname, ".git")
+          -- Neovim 0.11+ signature; see plugins/ghactions.lua.
+          root_dir = function(bufnr, on_dir)
+            on_dir(vim.fs.root(bufnr, { ".git", ".github" }))
           end,
+          -- The token from `gh auth token` is handed to this language server,
+          -- which fails to initialise without the option.
+          init_options = { sessionToken = gh_token() },
         },
         jsonls = {
           settings = {
@@ -214,7 +216,7 @@ return {
         shellcheck = { args = { "--severity=warning", "--shell=bash" } },
         golangcilint = { args = { "run", "--output.formats.text.path=stderr", "--issues-exit-code=1" } },
         tflint = { args = { "--format", "compact" } },
-        zizmor = { args = { "--format", "plain", "--no-progress" } },
+        -- zizmor keeps nvim-lint's default arguments, which its parser needs.
       },
     },
   },

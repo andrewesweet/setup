@@ -6,7 +6,12 @@ This document specifies the configuration and permissions for OpenCode, an AI-po
 
 ## Provider and Models
 
-The system MUST use GitHub Copilot as the exclusive provider. The primary model MUST be `github-copilot/claude-sonnet-4-6`. The small model MUST be `github-copilot/gpt-4o-mini`.
+The default models MUST come from GitHub Copilot. The primary model MUST be `github-copilot/claude-sonnet-4-6`. The small model MUST be `github-copilot/gpt-4o-mini`.
+
+The runtime file disables most `opencode-go` models and denies the `openai`
+provider. The `policies` and `providers` keys take effect on OpenCode 2.x
+(`@opencode/cli`); 1.x ignores them. Any other provider belongs in the personal
+file under `~/.config/opencode-local/`, not in this repository.
 
 ## Instructions
 

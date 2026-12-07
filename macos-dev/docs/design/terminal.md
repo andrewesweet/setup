@@ -11,6 +11,9 @@ This design specification defines the terminal configuration for dotfiles across
 
 ## Kitty Configuration
 
+`kitty.conf` MUST end by including `~/.config/kitty/local.conf`, an untracked
+per-machine override file that may be absent.
+
 ### Font and Display
 
 - Font family: JetBrains Mono

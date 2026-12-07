@@ -267,15 +267,17 @@ echo "AC-15: config/keymaps.lua has jj/jk escape bindings"
 check "jj → Esc" grep -q '"jj".*Esc' "$REPO_ROOT/nvim/lua/config/keymaps.lua"
 check "jk → Esc" grep -q '"jk".*Esc' "$REPO_ROOT/nvim/lua/config/keymaps.lua"
 
-# ── AC-16: config/autocmds.lua has gh-actions filetype only ──────────────
+# ── AC-16: config/options.lua has gh-actions filetype detection ──────────
 echo ""
-echo "AC-16: config/autocmds.lua has gh-actions filetype detection only"
+echo "AC-16: config/options.lua has gh-actions filetype detection"
+# options.lua loads at init; autocmds.lua loads on VeryLazy, too late for a
+# file named on the command line.
 check "yaml.github filetype" \
-  grep -q 'yaml.github' "$REPO_ROOT/nvim/lua/config/autocmds.lua"
+  grep -q 'yaml.github' "$REPO_ROOT/nvim/lua/config/options.lua"
 check "treesitter yaml register" \
-  grep -q 'treesitter.language.register' "$REPO_ROOT/nvim/lua/config/autocmds.lua"
+  grep -q 'treesitter.language.register' "$REPO_ROOT/nvim/lua/config/options.lua"
 check "github workflows pattern" \
-  grep -q 'github/workflows' "$REPO_ROOT/nvim/lua/config/autocmds.lua"
+  grep -q 'github/workflows' "$REPO_ROOT/nvim/lua/config/options.lua"
 # Must NOT have LazyVim-covered autocmds
 if grep -q 'VimResized' "$REPO_ROOT/nvim/lua/config/autocmds.lua"; then
   nok "autocmds.lua should NOT have VimResized (LazyVim covers this)"
@@ -309,7 +311,7 @@ check "wsl: kitty link preserved (kitty.conf only — dracula-pro.conf removed b
 check "wsl: tmux links preserved"        test "$(grep -c 'link tmux/' "$REPO_ROOT/install-wsl.sh")" -eq 1
 check "wsl: starship links preserved"    test "$(grep -c 'link starship/' "$REPO_ROOT/install-wsl.sh")" -eq 1
 check "wsl: lazygit links preserved"     test "$(grep -c 'link lazygit/' "$REPO_ROOT/install-wsl.sh")" -eq 1
-check "wsl: mise links preserved"        test "$(grep -c 'link mise/' "$REPO_ROOT/install-wsl.sh")" -eq 1
+check "wsl: mise config left to host-up"        test "$(grep -c 'link mise/' "$REPO_ROOT/install-wsl.sh")" -eq 0
 check "wsl: opencode links preserved"    test "$(grep -c 'link opencode/' "$REPO_ROOT/install-wsl.sh")" -eq 5
 
 # ── Summary ────────────────────────────────────────────────────────────────

@@ -56,6 +56,9 @@ esac
 
 ### 3. PATH setup (MUST be before any evals)
 
+User tool folders (`~/go/bin`, `~/.bun/bin`, `~/.local/bin`) MUST also be added
+above the interactive guard, so `ssh host command` and `bash -lc` find them.
+
 ```bash
 # Homebrew prefix (dynamic detection)
 if [[ $_OS == macos ]]; then
@@ -65,6 +68,9 @@ fi
 
 # Set by install script. Defaults to script's own directory.
 export DOTFILES="${DOTFILES:-$HOME/.dotfiles}"
+
+# ~/go/bin (go install)
+[[ -d "$HOME/go/bin" ]] && export PATH="$HOME/go/bin:$PATH"
 
 # ~/.bun/bin (Node.js toolchain)
 [[ -d "$HOME/.bun/bin" ]] && export PATH="$HOME/.bun/bin:$PATH"
@@ -100,12 +106,14 @@ bind -m vi-insert '"\C-e": end-of-line'
 
 ### 6. History (REQUIRED)
 
-MUST include secret pattern ignoring:
+MUST include secret pattern ignoring. Commands typed with a leading space are
+saved (no `ignorespace`), because kitty's shell integration needs them for the
+window title; HISTIGNORE is the only filter for secrets.
 
 ```bash
 export HISTSIZE=100000
 export HISTFILESIZE=200000
-export HISTCONTROL=ignoreboth:erasedups
+export HISTCONTROL=ignoredups:erasedups
 export HISTTIMEFORMAT='%F %T '
 shopt -s histappend
 shopt -s cmdhist

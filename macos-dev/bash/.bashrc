@@ -1,6 +1,15 @@
 # .bashrc — interactive shell configuration
 # Structured as 14 numbered sections. See docs/design/shell.md for the spec.
 
+# ── PATH for every shell ────────────────────────────────────────────────────
+# Non-interactive shells (`ssh host command`, `bash -lc`) stop at the guard
+# below but still need user-installed tools. ~/.local/bin ends up first.
+for _dir in "$HOME/go/bin" "$HOME/.bun/bin" "$HOME/.local/bin"; do
+  [[ -d "$_dir" && ":$PATH:" != *":$_dir:"* ]] && PATH="$_dir:$PATH"
+done
+unset _dir
+export PATH
+
 # ── 1. Guard ────────────────────────────────────────────────────────────────
 [[ $- != *i* ]] && return
 
@@ -62,6 +71,8 @@ export DOTFILES="${DOTFILES:-$HOME/.dotfiles}"
 # User-local tool paths. Prepended so user-installed versions take priority.
 # Security note: these directories MUST NOT contain untrusted binaries —
 # an attacker with write access here could shadow tools invoked by eval below.
+# Prepended again for interactive shells so they stay ahead of Homebrew.
+[[ -d "$HOME/go/bin" ]] && export PATH="$HOME/go/bin:$PATH"
 [[ -d "$HOME/.bun/bin" ]] && export PATH="$HOME/.bun/bin:$PATH"
 [[ -d "$HOME/.local/bin" ]] && export PATH="$HOME/.local/bin:$PATH"
 
@@ -95,7 +106,9 @@ bind -m vi-insert '"\C-e": end-of-line'
 # ── 6. History ──────────────────────────────────────────────────────────────
 export HISTSIZE=100000
 export HISTFILESIZE=200000
-export HISTCONTROL=ignoreboth:erasedups
+export HISTCONTROL=ignoredups:erasedups
+# No `ignorespace`: kitty's shell integration cannot put a command hidden by a
+# leading space into the window title. Such commands are therefore saved.
 export HISTTIMEFORMAT='%F %T '
 shopt -s histappend
 shopt -s cmdhist

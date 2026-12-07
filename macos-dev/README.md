@@ -70,6 +70,7 @@ macos-dev/
 ├── bash/                       # .bash_profile, .bashrc, .bash_aliases, .inputrc
 ├── git/                        # .gitconfig, .gitignore_global
 ├── kitty/                      # kitty.conf
+├── environment.d/              # WSL2-only GUI session variables
 ├── tmux/                       # .tmux.conf
 ├── starship/                   # starship.toml
 ├── lazygit/                    # config.yml
@@ -121,6 +122,7 @@ The installer scaffolds defaults where needed.
 |-----------------|---------|
 | `~/.bashrc.local` | Extra shell config, aliases, exports |
 | `~/.gitconfig.local` | Work-specific Git author, signing key |
+| `~/.config/kitty/local.conf` | Per-machine kitty settings, such as window size |
 | `~/.config/opencode-local/opencode.jsonc` | Personal OpenCode overrides, scaffolded with the MLflow plugin; see scaffold rules below. |
 | `~/.config/opencode-local/` | Personal OpenCode agents, commands, modes, plugins |
 | `container/dev.env` | Environment variables for dev container |
