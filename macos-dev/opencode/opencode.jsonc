@@ -45,7 +45,7 @@
       }
     }
   },
-  // Remote MCP servers, the same set host-up gives Claude Code and Codex
+  // MCP servers, the same set host-up gives Claude Code and Codex
   // (host-up group_vars agent_mcp_servers). ui-skills is ibelick/ui-skills'
   // public skill registry: no sign-in, so OAuth discovery stays off.
   "mcp": {
@@ -54,6 +54,12 @@
         "type": "remote",
         "url": "https://www.ui-skills.com/mcp",
         "oauth": false
+      },
+      // Ships with the 1Password desktop app. It lists Environments and secret
+      // names, never secret values, so calls keep the default "ask".
+      "1password": {
+        "type": "local",
+        "command": ["1password-mcp"]
       }
     }
   },
