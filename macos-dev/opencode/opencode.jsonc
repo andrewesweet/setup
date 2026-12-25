@@ -60,6 +60,12 @@
       "1password": {
         "type": "local",
         "command": ["1password-mcp"]
+      },
+      // anomalyco/browse drives the user's own browser. host-up installs it
+      // and pins the version; every call keeps the default "ask".
+      "browse": {
+        "type": "local",
+        "command": ["browse", "mcp"]
       }
     }
   },
