@@ -779,6 +779,7 @@ link opencode/instructions/scratch-dirs.md      .config/opencode/instructions/sc
 # Scaffold body lives in scripts/lib/opencode-local-scaffold.sh (shared with
 # install-macos.sh) so both installers write the identical default content.
 scaffold_opencode_local
+scaffold_context7_key
 
 # nvim (Plan 10)
 link nvim  .config/nvim

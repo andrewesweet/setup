@@ -67,8 +67,8 @@
         "type": "local",
         "command": ["browse", "mcp"]
       },
-      // Library documentation. host-up writes the key file; without one the
-      // header is empty and Context7 answers anonymously.
+      // Library documentation. host-up writes the key file and the
+      // installers create an empty one, with which Context7 answers anonymously.
       "context7": {
         "type": "remote",
         "url": "https://mcp.context7.com/mcp",
@@ -81,8 +81,8 @@
         "url": "https://mcp.deepwiki.com/mcp",
         "oauth": false
       },
-      // host-up's read-only code navigation for Python, Go and Terraform. It
-      // never reports diagnostics.
+      // host-up's read-only code navigation for Python, Go, Rust and
+      // Terraform. It never reports diagnostics.
       "lsp": {
         "type": "local",
         "command": ["lsp-mcp"]
