@@ -243,6 +243,18 @@ for placeholder in '{}' '{ }' $'{}\n' $'  {\n}\n' \
   check "placeholder $(printf '%q' "$placeholder"): plugin scaffolded" test "$(mlflow_plugin "$scaffold_file")" = "present"
 done
 
+# Context7 key: an empty private file when there is none, an existing key kept.
+key_file="$scaffold_home/.config/host-up/context7-api-key"
+HOME="$scaffold_home" scaffold_context7_key >/dev/null
+check "context7 key: empty file created"  test -f "$key_file" -a ! -s "$key_file"
+check "context7 key: private"             test "$(stat -c %a "$key_file" 2>/dev/null || stat -f %Lp "$key_file")" = "600"
+printf 'keep-me' > "$key_file"
+HOME="$scaffold_home" scaffold_context7_key >/dev/null
+check "context7 key: existing key kept"   test "$(cat "$key_file")" = "keep-me"
+for installer in install-wsl.sh install-macos.sh; do
+  check "$installer creates the context7 key file" grep -qx scaffold_context7_key "$REPO_ROOT/$installer"
+done
+
 rm -rf "$scaffold_home"
 
 # ── Summary ────────────────────────────────────────────────────────────────
@@ -255,9 +267,9 @@ if [[ "$fail" -gt 0 ]]; then
 fi
 echo ""
 
-# Current count: 96 tests. Floor should be within ~10% of actual.
-if (( total < 86 )); then
-  echo "WARNING: only $total tests ran (expected >= 86). Were tests deleted?"
+# Current count: 101 tests. Floor should be within ~10% of actual.
+if (( total < 91 )); then
+  echo "WARNING: only $total tests ran (expected >= 91). Were tests deleted?"
   exit 1
 fi
 

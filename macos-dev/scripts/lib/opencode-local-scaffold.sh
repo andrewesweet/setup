@@ -39,3 +39,13 @@ scaffold_opencode_local() {
 JSONC
   printf "  created  %s\n" "$file"
 }
+
+# opencode.jsonc reads the Context7 key from this file, and OpenCode 1.x rejects
+# the whole configuration when it is missing. An empty file means "no key".
+scaffold_context7_key() {
+  local file="$HOME/.config/host-up/context7-api-key"
+  [[ -e "$file" ]] && return 0
+  mkdir -p "${file%/*}"
+  (umask 077 && : >"$file")
+  printf "  created  %s (empty: no Context7 key)\n" "$file"
+}

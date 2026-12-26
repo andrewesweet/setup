@@ -173,6 +173,7 @@ bash scripts/test-plan-layer1c.sh --full   # + invasive checks (requires tools i
 bash scripts/test-plan14-16.sh
 
 # Behaviour checks (Linux)
+bash scripts/run-checks.sh                  # all the local checks at once (AGENTS.md)
 bash scripts/test-linux-installer.sh         # installer leaves others' files alone
 bash scripts/test-opencode-runtime.sh        # needs opencode on PATH
 bash scripts/test-installed-state.sh native  # or wsl; after install-wsl.sh
