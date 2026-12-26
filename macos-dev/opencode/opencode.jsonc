@@ -60,6 +60,32 @@
       "1password": {
         "type": "local",
         "command": ["1password-mcp"]
+      },
+      // anomalyco/browse drives the user's own browser. host-up installs it
+      // and pins the version; every call keeps the default "ask".
+      "browse": {
+        "type": "local",
+        "command": ["browse", "mcp"]
+      },
+      // Library documentation. host-up writes the key file and the
+      // installers create an empty one, with which Context7 answers anonymously.
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp",
+        "oauth": false,
+        "headers": { "Context7-API-Key": "{file:~/.config/host-up/context7-api-key}" }
+      },
+      // Questions about public GitHub repositories. It takes no key.
+      "deepwiki": {
+        "type": "remote",
+        "url": "https://mcp.deepwiki.com/mcp",
+        "oauth": false
+      },
+      // host-up's read-only code navigation for Python, Go, Rust and
+      // Terraform. It never reports diagnostics.
+      "lsp": {
+        "type": "local",
+        "command": ["lsp-mcp"]
       }
     }
   },

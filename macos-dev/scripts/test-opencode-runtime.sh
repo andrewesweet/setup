@@ -34,6 +34,9 @@ home="$(mktemp -d)" || exit 2
 trap 'rm -rf "$home"' EXIT
 mkdir -p "$home/.config/opencode" "$home/work"
 cp "$DOTFILES/opencode/opencode.jsonc" "$home/.config/opencode/"
+# shellcheck source=lib/opencode-local-scaffold.sh disable=SC1091
+source "$DOTFILES/scripts/lib/opencode-local-scaffold.sh"
+HOME="$home" scaffold_context7_key >/dev/null
 oc() {
   (cd "$home/work" && env -i HOME="$home" PATH="$(dirname "$opencode"):$PATH" \
     OPENAI_API_KEY=not-a-key OPENAI_BASE_URL=http://127.0.0.1:9 \
@@ -60,8 +63,6 @@ check "selecting an OpenAI model is rejected" \
   grep -qE '(Model not found|Model unavailable): openai/gpt-5\.2' <<<"$selection"
 
 if [[ "$version" == 1.* ]]; then
-  # shellcheck source=lib/opencode-local-scaffold.sh disable=SC1091
-  source "$DOTFILES/scripts/lib/opencode-local-scaffold.sh"
   HOME="$home" scaffold_opencode_local >/dev/null
   resolved="$(oc env OPENCODE_CONFIG="$home/.config/opencode-local/opencode.jsonc" \
     OPENCODE_CONFIG_DIR="$home/.config/opencode-local" \

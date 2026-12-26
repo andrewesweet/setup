@@ -4,6 +4,9 @@
 # Fast jobs (lint, macos-verify) and the full installs (macos-install,
 # ubuntu-install, wsl-install) run on non-draft PRs, pushes to main and demand.
 # host-up pins a commit of this repository, so installs are proven before merge.
+#
+# The workflow is disabled in the repository's Actions settings. Until it is
+# enabled again, macos-dev/scripts/run-checks.sh is the gate (AGENTS.md).
 
 name: verify
 

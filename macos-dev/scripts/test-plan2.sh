@@ -273,6 +273,8 @@ ph="$(mktemp -d)" || exit 2
 ln -s "$REPO_ROOT/bash/.bash_profile" "$ph/.bash_profile"
 ln -s "$REPO_ROOT/bash/.bashrc" "$ph/.bashrc"
 mkdir -p "$ph/.local/bin" "$ph/.bun/bin" "$ph/go/bin" "$ph/system"
+# Ubuntu's sudo hint and message of the day otherwise land in the captured output.
+touch "$ph/.sudo_as_admin_successful" "$ph/.hushlogin"
 for exe in .local/bin/probe system/probe .bun/bin/probe-bun go/bin/probe-go; do
   printf '#!/bin/sh\n' > "$ph/$exe"
   chmod +x "$ph/$exe"
