@@ -48,8 +48,11 @@
     }
   },
   // MCP servers, the same set host-up gives Claude Code and Codex
-  // (host-up group_vars agent_mcp_servers). ui-skills is ibelick/ui-skills'
-  // public skill registry: no sign-in, so OAuth discovery stays off.
+  // (host-up group_vars agent_mcp_servers). browse, lsp and screenplay are not
+  // here: T3 Code starts them on first use (agent_mcp_servers_t3), and one listed
+  // here would start with every session. ui-skills is
+  // ibelick/ui-skills' public skill registry: no sign-in, so OAuth discovery
+  // stays off.
   "mcp": {
     "servers": {
       "ui-skills": {
@@ -62,12 +65,6 @@
       "1password": {
         "type": "local",
         "command": ["1password-mcp"]
-      },
-      // anomalyco/browse drives the user's own browser. host-up installs it
-      // and pins the version; every call keeps the default "ask".
-      "browse": {
-        "type": "local",
-        "command": ["browse", "mcp"]
       },
       // Library documentation. host-up writes the key file and the
       // installers create an empty one, with which Context7 answers anonymously.
@@ -82,12 +79,6 @@
         "type": "remote",
         "url": "https://mcp.deepwiki.com/mcp",
         "oauth": false
-      },
-      // host-up's read-only code navigation for Python, Go, Rust and
-      // Terraform. It never reports diagnostics.
-      "lsp": {
-        "type": "local",
-        "command": ["lsp-mcp"]
       }
     }
   },
